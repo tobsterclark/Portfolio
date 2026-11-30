@@ -1,41 +1,49 @@
-import React, { useEffect, useRef } from "react";
-import { Outlet } from "react-router-dom";
+import React, { useEffect, useLayoutEffect, useRef } from "react";
+import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import Header from "./Header";
 
-// The page frame shared by every route: header, light/dark handling and the white body.
-export default function Shell() {
-	const main = useRef();
+// Scroll handling for a router that renders everything in one document:
+// jump to a #section, restore the position on back/forward, otherwise start at the top.
+function useScroll() {
+	const { pathname, hash, key } = useLocation();
+	const type = useNavigationType();
+	const positions = useRef({});
+	const current = useRef(key);
 
 	useEffect(() => {
-		const media = window.matchMedia("(prefers-color-scheme: dark)");
-
-		//Checking initial light or dark mode
-		main.current.classList.add(media.matches ? "dark" : "light");
-
-		//Adding a listener for if system lightmode changes
-		const lightMode = (event) => {
-			if (!main.current) return;
-			main.current.classList.add(event.matches ? "dark" : "light");
-			main.current.classList.remove(event.matches ? "light" : "dark");
+		if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+		const onScroll = () => {
+			positions.current[current.current] = window.scrollY;
 		};
-
-		media.addEventListener("change", lightMode);
-
-		return function cleanup() {
-			media.removeEventListener("change", lightMode);
-		};
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => window.removeEventListener("scroll", onScroll);
 	}, []);
 
+	useLayoutEffect(() => {
+		current.current = key;
+		const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+		const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (target) {
+			target.scrollIntoView({ behavior: type === "POP" || calm ? "instant" : "smooth" });
+		} else if (type === "POP" && positions.current[key] !== undefined) {
+			window.scrollTo({ top: positions.current[key], behavior: "instant" });
+		} else {
+			window.scrollTo({ top: 0, behavior: "instant" });
+		}
+	}, [pathname, hash, key, type]);
+}
+
+export default function Shell() {
+	useScroll();
 	return (
-		<div id="main" ref={main} className="h-full overflow-hidden no-scrollbar">
-			<div className="z-50">
-				<Header main={main} />
-			</div>
-			<div id="body" className="z-10 w-full h-full overflow-y-hidden overflow-x-hidden relative items-center bg-white">
-				<div className="dark:text-gray-300 text-black">
-					<Outlet />
-				</div>
-			</div>
-		</div>
+		<>
+			<a href="#content" onClick={(e) => { e.preventDefault(); const m = document.getElementById("content"); if (m) { m.focus(); m.scrollIntoView(); } }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-surface focus:text-ink focus:border focus:border-rule focus:px-3 focus:py-2 focus:rounded">
+				Skip to content
+			</a>
+			<Header />
+			<main id="content" tabIndex={-1} className="outline-none">
+				<Outlet />
+			</main>
+		</>
 	);
 }

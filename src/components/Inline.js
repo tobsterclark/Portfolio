@@ -11,7 +11,7 @@ export default function Inline({ text }) {
 		if (start > last) out.push(text.slice(last, start));
 		if (m[1] !== undefined) {
 			out.push(
-				<code key={start} className="font-sans bg-slate-200 text-black dark:bg-slate-700 dark:text-gray-300 rounded px-1 break-words">
+				<code key={start} className="font-mono text-[0.88em] bg-ink/[0.07] rounded px-1 py-px break-words">
 					{m[1]}
 				</code>
 			);
@@ -19,7 +19,7 @@ export default function Inline({ text }) {
 			out.push(<strong key={start}>{m[2]}</strong>);
 		} else {
 			out.push(
-				<a key={start} href={m[4]} target="_blank" rel="noreferrer noopener" className="text-blue-500 underline">
+				<a key={start} href={m[4]} target="_blank" rel="noreferrer noopener" className="text-link">
 					{m[3]}
 				</a>
 			);

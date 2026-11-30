@@ -1,24 +1,81 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer components {
-	/* Chrome, Safari and Opera */
-	.no-scrollbar::-webkit-scrollbar {
-		display: none;
-	}
+/* Colour tokens. Space-separated RGB so Tailwind can apply opacity. */
+:root {
+	--bg: 247 248 249;
+	--surface: 255 255 255;
+	--ink: 20 24 30;
+	--muted: 82 93 108;
+	--rule: 211 216 223;
+	--accent: 10 82 190;
+	--ok: 20 106 62;
+	--warn: 140 80 0;
+	color-scheme: light;
+}
 
-	.no-scrollbar {
-		-ms-overflow-style: none; /* IE and Edge */
-		scrollbar-width: none; /* Firefox */
+:root.dark {
+	--bg: 15 18 22;
+	--surface: 22 27 33;
+	--ink: 230 233 237;
+	--muted: 150 160 174;
+	--rule: 44 52 62;
+	--accent: 120 175 255;
+	--ok: 110 205 150;
+	--warn: 235 183 95;
+	color-scheme: dark;
+}
+
+@layer base {
+	html {
+		-webkit-text-size-adjust: 100%;
 	}
-	.btn-primary {
-		@apply py-2 px-4 bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600 focus:animate-pingOnce;
+	body {
+		@apply bg-bg text-ink font-sans antialiased;
+		overflow-wrap: break-word;
 	}
-	.widget {
-		@apply rounded-full px-4 py-2 text-xs;
+	:focus-visible {
+		outline: 2px solid rgb(var(--accent));
+		outline-offset: 3px;
+		border-radius: 2px;
 	}
-	.header1 {
-		@apply text-4xl font-masthead py-1 sm:py-5 dark:text-white text-black;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
+@layer components {
+	/* A title link whose clickable area covers the whole entry. */
+	.stretch::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+	}
+	.stretch:focus-visible {
+		outline: none;
+	}
+	.stretch:focus-visible::after {
+		outline: 2px solid rgb(var(--accent));
+		outline-offset: 4px;
+	}
+	.text-link {
+		color: rgb(var(--accent));
+		text-decoration: underline;
+		text-decoration-color: rgb(var(--accent) / 0.4);
+		text-underline-offset: 3px;
+	}
+	.text-link:hover {
+		text-decoration-color: rgb(var(--accent));
+	}
+	.chip {
+		@apply font-mono text-[0.78rem] leading-5 border border-rule rounded px-2 py-0.5 text-muted bg-surface;
+	}
+	.measure {
+		max-width: 68ch;
 	}
 }

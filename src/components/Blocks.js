@@ -2,27 +2,34 @@ import React from "react";
 import Inline from "./Inline";
 
 const tagStyles = {
-	DEAD: "bg-gray-300",
-	LIVE: "bg-green-300",
-	BUILDING: "bg-blue-300",
-	NEXT: "bg-yellow-200",
+	DEAD: { chip: "text-muted border-rule", dot: "bg-muted" },
+	LIVE: { chip: "text-ok border-ok/50", dot: "bg-ok" },
+	BUILDING: { chip: "text-accent border-accent/50", dot: "bg-accent" },
+	NEXT: { chip: "text-warn border-warn/50", dot: "bg-warn" },
 };
+const fallbackTag = tagStyles.DEAD;
 
-const card = "rounded-lg shadow-2xl bg-white dark:bg-slate-700";
+export const slug = (heading) =>
+	heading
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "");
+
+const body = "text-[1.0625rem] leading-[1.7]";
 
 function BlockView({ block }) {
 	switch (block.kind) {
 		case "p":
 			return (
-				<p className="leading-relaxed">
+				<p className={body + " measure"}>
 					<Inline text={block.text} />
 				</p>
 			);
 		case "list":
 			return (
-				<ul className="px-5 list-disc w-full flex flex-col gap-y-2">
+				<ul className={body + " measure list-disc pl-5 marker:text-muted flex flex-col gap-y-3"}>
 					{block.items.map((item) => (
-						<li key={item} className="px-2 leading-relaxed">
+						<li key={item} className="pl-1">
 							<Inline text={item} />
 						</li>
 					))}
@@ -30,13 +37,13 @@ function BlockView({ block }) {
 			);
 		case "flow":
 			return (
-				<ol className="flex flex-col gap-y-3">
+				<ol className="measure border-t border-rule">
 					{block.steps.map((s, i) => (
-						<li key={s.title} className={card + " p-4 flex gap-x-4 items-start"}>
-							<span className="widget bg-blue-300 text-black flex-none">{i + 1}</span>
+						<li key={s.title} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 py-4 border-b border-rule">
+							<span className="font-mono text-sm text-muted pt-[0.2rem]">{i + 1}</span>
 							<span className="flex flex-col gap-y-1 min-w-0">
-								<strong className="font-masthead text-lg font-normal">{s.title}</strong>
-								<span className="leading-relaxed">
+								<strong className="font-semibold text-[1.0625rem]">{s.title}</strong>
+								<span className="leading-[1.65]">
 									<Inline text={s.text} />
 								</span>
 							</span>
@@ -46,35 +53,41 @@ function BlockView({ block }) {
 			);
 		case "log":
 			return (
-				<ol className="flex flex-col gap-y-3">
-					{block.rows.map((r) => (
-						<li key={r.title} className={card + " p-4 flex flex-col gap-y-2"}>
-							<span className="flex flex-wrap items-center gap-2">
-								<span className={"widget text-black " + (tagStyles[r.tag] || "bg-gray-300")}>{r.tag}</span>
-								<span>{r.when}</span>
-							</span>
-							<strong className="font-masthead text-lg font-normal">{r.title}</strong>
-							<span className="leading-relaxed">
-								<Inline text={r.text} />
-							</span>
-						</li>
-					))}
+				<ol className="measure ml-1.5 border-l border-rule flex flex-col gap-y-7">
+					{block.rows.map((r) => {
+						const t = tagStyles[r.tag] || fallbackTag;
+						return (
+							<li key={r.title} className="relative pl-6 flex flex-col gap-y-1.5">
+								<span aria-hidden="true" className={"absolute -left-[4.5px] top-2 h-2 w-2 rounded-full " + t.dot} />
+								<span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+									<span className={"font-mono text-xs border rounded px-1.5 py-px " + t.chip}>{r.tag}</span>
+									<span className="font-mono text-sm text-muted">{r.when}</span>
+								</span>
+								<strong className="font-semibold text-[1.0625rem]">{r.title}</strong>
+								<span className="leading-[1.65]">
+									<Inline text={r.text} />
+								</span>
+							</li>
+						);
+					})}
 				</ol>
 			);
 		case "excerpt":
 			return (
-				<figure className="border-l-4 border-blue-500 bg-slate-100 dark:bg-slate-800 rounded-r-lg px-5 py-4 flex flex-col gap-y-2">
-					<blockquote className="whitespace-pre-wrap break-words italic">{block.text}</blockquote>
-					<figcaption className="text-xs opacity-80">from {block.source}</figcaption>
+				<figure className="measure border border-rule bg-surface rounded-md overflow-hidden">
+					<figcaption className="font-mono text-xs text-muted px-4 py-2 border-b border-rule">{block.source}</figcaption>
+					<blockquote className="m-0 px-4 py-3 font-mono text-[0.875rem] leading-[1.65] whitespace-pre-wrap break-words">
+						<Inline text={block.text} />
+					</blockquote>
 				</figure>
 			);
 		case "facts":
 			return (
-				<dl className={card + " p-4 sm:p-5 flex flex-col gap-y-3"}>
+				<dl className="measure border-t border-rule">
 					{block.rows.map((r) => (
-						<div key={r.label} className="flex flex-col sm:flex-row sm:gap-x-5">
-							<dt className="sm:w-1/4 flex-none font-masthead">{r.label}</dt>
-							<dd className="leading-relaxed">
+						<div key={r.label} className="grid sm:grid-cols-[9rem_minmax(0,1fr)] gap-x-5 gap-y-1 py-3 border-b border-rule">
+							<dt className="font-mono text-[0.8125rem] text-muted pt-[0.2rem]">{r.label}</dt>
+							<dd className="leading-[1.65]">
 								<Inline text={r.value} />
 							</dd>
 						</div>
@@ -90,8 +103,10 @@ export default function Sections({ sections }) {
 	return (
 		<>
 			{sections.map((s) => (
-				<section key={s.heading} className="flex flex-col gap-y-4">
-					<h2 className="text-2xl font-masthead pt-4 dark:text-white text-black">{s.heading}</h2>
+				<section key={s.heading} aria-labelledby={"h-" + slug(s.heading)} id={slug(s.heading)} className="scroll-mt-20 mt-14 flex flex-col gap-y-5">
+					<h2 id={"h-" + slug(s.heading)} className="text-2xl font-semibold tracking-tight">
+						{s.heading}
+					</h2>
 					{s.blocks.map((b, i) => (
 						<BlockView key={i} block={b} />
 					))}

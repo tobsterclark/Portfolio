@@ -9,13 +9,11 @@ export default function ArticlePage() {
 
 	if (!article) {
 		return (
-			<div className="w-screen bg-white dark:bg-slate-900 flex justify-center min-h-screen">
-				<div className="w-full max-w-screen-md px-5 md:px-10 pt-28 flex flex-col gap-y-6">
-					<h1 className="header1">Article not found</h1>
-					<Link to="/#writing" state={{ sent: "btn" }} className="btn-primary w-fit">
-						Back to writing
-					</Link>
-				</div>
+			<div className="mx-auto max-w-5xl px-5 sm:px-8 pt-16 pb-24 flex flex-col gap-y-6">
+				<h1 className="text-4xl font-semibold tracking-tight">Article not found</h1>
+				<Link to="/#writing" className="text-link w-fit inline-flex items-center min-h-[44px]">
+					Back to writing
+				</Link>
 			</div>
 		);
 	}

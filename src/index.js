@@ -1,6 +1,10 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import "@fontsource/ibm-plex-sans/400";
+import "@fontsource/ibm-plex-sans/600";
+import "@fontsource/ibm-plex-mono/400";
+import "@fontsource/ibm-plex-mono/500";
 import "./index.css";
 import Shell from "./components/Shell";
 import App from "./components/App";

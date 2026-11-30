@@ -1,131 +1,86 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import profile from "../images/profile.jpg";
+import Portrait from "./Portrait";
+
+const links = [
+	{ to: "/#projects", label: "Projects", hash: "#projects", path: "/projects/" },
+	{ to: "/#writing", label: "Writing", hash: "#writing", path: "/writing/" },
+	{ to: "/#experience", label: "Experience", hash: "#experience" },
+	{ to: "/#contact", label: "Contact", hash: "#contact" },
+];
+
+const sun = (
+	<path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M3 12h2m14 0h2M5.6 18.4 7 17m10-10 1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+);
+const moon = <path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />;
+
+function useTheme() {
+	const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+
+	const apply = (isDark) => {
+		document.documentElement.classList.toggle("dark", isDark);
+		const meta = document.querySelector('meta[name="theme-color"]');
+		if (meta) meta.setAttribute("content", isDark ? "#0f1216" : "#f7f8f9");
+		setDark(isDark);
+	};
+
+	// Follow the system setting until the visitor picks one with the toggle.
+	useEffect(() => {
+		const media = window.matchMedia("(prefers-color-scheme: dark)");
+		const onChange = (e) => {
+			let saved = null;
+			try {
+				saved = localStorage.getItem("theme");
+			} catch (err) {}
+			if (!saved) apply(e.matches);
+		};
+		media.addEventListener("change", onChange);
+		return () => media.removeEventListener("change", onChange);
+	}, []);
+
+	const toggle = () => {
+		const next = !dark;
+		try {
+			localStorage.setItem("theme", next ? "dark" : "light");
+		} catch (err) {}
+		apply(next);
+	};
+
+	return [dark, toggle];
+}
 
 export default function Header() {
-	const [navbar, setNavBar] = useState("bg-transparent");
 	const { hash, pathname } = useLocation();
-	const [aboutStyles, setAboutStyles] = useState("border-transparent");
-	const [projectsStyles, setProjectsStyles] = useState("border-transparent");
-	const [contactStyles, setContactStyles] = useState("border-transparent");
-	const [mobileStyles, setMobileStyles] = useState("hidden");
-	const [hamburgerClicked, setHamburgerClicked] = useState("");
-
-	useEffect(() => {
-		if (pathname.startsWith("/projects/")) {
-			setProjectsStyles("border-blue-500");
-			setAboutStyles("border-transparent");
-			setContactStyles("border-transparent");
-		} else if (hash === "#about") {
-			setAboutStyles("border-blue-500");
-			setProjectsStyles("border-transparent");
-			setContactStyles("border-transparent");
-		} else if (hash === "#projects") {
-			setProjectsStyles("border-blue-500");
-			setAboutStyles("border-transparent");
-			setContactStyles("border-transparent");
-		} else if (hash === "#contact") {
-			setProjectsStyles("border-transparent");
-			setAboutStyles("border-transparent");
-			setContactStyles("border-blue-500");
-		} else {
-			setProjectsStyles("border-transparent");
-			setAboutStyles("border-transparent");
-			setContactStyles("border-transparent");
-		}
-
-		changeHeader();
-		window.addEventListener("scroll", changeHeader);
-
-		return function cleanup() {
-			window.removeEventListener("scroll", changeHeader);
-		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [hash, pathname]);
-
-	const revealMobile = () => {
-		const body = document.getElementById("body");
-		if (mobileStyles === "hidden") {
-			setMobileStyles("flex");
-			setHamburgerClicked("animate-together");
-			body.classList.add("blur", "md:blur-none", "duration-1000");
-		} else {
-			setMobileStyles("hidden");
-			setHamburgerClicked("");
-			body.classList.remove("blur", "md:blur-none", "duration-1000");
-		}
-	};
-
-	const changeHeader = () => {
-		//Pages other than the home page start with a white background, so the solid header is always used
-		if (window.pageYOffset >= 66 || pathname !== "/") {
-			setNavBar("bg-white dark:bg-slate-700 dark:text-gray-300 text-black shadow-2xl ");
-		} else {
-			setNavBar("bg-transparent dark:text-gray-300 text-white ");
-		}
-	};
+	const [dark, toggle] = useTheme();
 
 	return (
-		<div className="z-50">
-			{/* Medium and larger header */}
-			<div className={"z-50 top-0 left-0 right-0 fixed opacity-95 w-full h-fit hidden md:flex justify-between py-4 transition duration-300 items-center " + navbar}>
-				{/* Logo */}
-				<div className="w-1/2 sm:w-1/3 md:w-1/4 text-center px-10 flex gap-x-5 items-center justify-start">
-					<img alt="profile" src={profile} className="opacity-100 w-4/5 lg:w-1/3 md:w-3/5 sm:w-2/3 rounded-full" />
-					<Link to="/#home" state={{ sent: "btn" }} className="opacity-100 ">
-						Toby Clark
-					</Link>
-				</div>
-				<div className="px-10 justify-evenly flex h-full items-center">
-					<Link to="/#about" state={{ sent: "btn" }} className={"opacity-100 flex-none pb-4 pt-6 px-10 border-b-2 " + aboutStyles}>
-						About
-					</Link>
-					<Link to="/#projects" state={{ sent: "btn" }} className={"opacity-100 flex-none pb-4 pt-6 px-10 border-b-2 " + projectsStyles}>
-						Projects
-					</Link>
-					<Link to="/#contact" state={{ sent: "btn" }} className={"opacity-100 flex-none pb-4 pt-6 px-10 border-b-2 " + contactStyles}>
-						Contact
-					</Link>
-					<button
-						className="px-10"
-						aria-label="Toggle dark mode"
-						onClick={() => {
-							const main = document.getElementById("main");
-							const styles = [...main.classList];
-							styles.indexOf("dark") !== -1 ? main.classList.remove("dark") : main.classList.add("dark");
-						}}
-					>
-						<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-							<path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+		<header className="sticky top-0 z-50 bg-bg border-b border-rule">
+			<div className="mx-auto max-w-5xl px-3 sm:px-8 h-14 flex items-center justify-between gap-1">
+				<Link to="/" aria-label="Toby Clark, home" className="flex items-center gap-3 flex-none rounded p-1.5 -ml-1.5 min-h-[44px]">
+					<Portrait className="w-8 h-8 rounded-full" />
+					<span className="hidden md:inline font-semibold">Toby Clark</span>
+				</Link>
+				<nav aria-label="Main" className="flex items-center min-w-0">
+					<ul className="flex items-center">
+						{links.map((l) => {
+							const onRoute = l.path && pathname.startsWith(l.path);
+							const here = onRoute ? "page" : pathname === "/" && hash === l.hash ? "location" : undefined;
+							return (
+								<li key={l.to}>
+									<Link to={l.to} aria-current={here} className={"flex items-center min-h-[44px] px-2 sm:px-3 text-[0.8125rem] sm:text-[0.9375rem] hover:text-accent " + (here ? "text-ink font-semibold underline underline-offset-[10px] decoration-2 decoration-accent" : "text-muted")}>
+										{l.label}
+									</Link>
+								</li>
+							);
+						})}
+					</ul>
+					<button type="button" onClick={toggle} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} className="flex-none w-11 h-11 flex items-center justify-center rounded text-muted hover:text-accent ml-0.5">
+						<svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+							{dark ? sun : moon}
 						</svg>
 					</button>
-				</div>
+				</nav>
 			</div>
-
-			{/* Mobile Menu */}
-			<div className={"fixed -right-60 animate-sliderightin top-0 md:hidden flex z-50 flex-col text-center divide-y w-1/2 sm:w-1/3 h-screen bg-white " + mobileStyles}>
-				<Link to="/#home" state={{ sent: "btn" }} className="py-10" onClick={() => revealMobile()}>
-					Home
-				</Link>
-				<Link to="/#about" state={{ sent: "btn" }} className="py-10" onClick={() => revealMobile()}>
-					About
-				</Link>
-				<Link to="/#projects" state={{ sent: "btn" }} className="py-10" onClick={() => revealMobile()}>
-					Projects
-				</Link>
-				<Link to="/#contact" state={{ sent: "btn" }} className="py-10" onClick={() => revealMobile()}>
-					Contact
-				</Link>
-			</div>
-
-			{/* Mobile Hamburger Menu */}
-			<button className="fixed md:hidden bottom-10 bg-blue-500 p-4 sm:p-4 gap-1 rounded-full z-50 right-10 flex flex-col items-center " onClick={() => revealMobile()}>
-				<div className="h-0.5 sm:flex hidden" />
-				<div className={"block bg-white w-4 duration-1000 h-0.5 sm:w-8 sm:h-1 rounded-2xl " + (hamburgerClicked ? "translate-y-1.5 sm:translate-y-2 -rotate-45" : "")} />
-				<div className={"block bg-white w-4 duration-1000 h-0.5 sm:w-8 sm:h-1 rounded-2xl " + (hamburgerClicked ? "opacity-0" : "")} />
-				<div className={"block bg-white w-4 duration-1000 h-0.5 sm:w-8 sm:h-1 rounded-2xl " + (hamburgerClicked ? "-translate-y-1.5 sm:-translate-y-2 rotate-45" : "")} />
-				<div className="h-0.5 sm:flex hidden" />
-			</button>
-		</div>
+		</header>
 	);
 }

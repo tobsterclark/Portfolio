@@ -1,32 +1,27 @@
+// Works with Tailwind 3.0 (what react-scripts installs): supports opacity modifiers like bg-ink/10.
+const color =
+	(name) =>
+	({ opacityValue }) =>
+		opacityValue === undefined ? `rgb(var(--${name}))` : `rgb(var(--${name}) / ${opacityValue})`;
+
 module.exports = {
 	darkMode: "class",
 	content: ["./src/**/*.{js,jsx,ts,tsx}"],
 	theme: {
 		fontFamily: {
-			sans: ["Lekton", "sans-serif"],
-			masthead: ["Varela Round", "sans-serif"],
+			sans: ['"IBM Plex Sans"', "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+			mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
 		},
 		extend: {
-			transitionDuration: {
-				0: "0ms",
-				1500: "1500ms",
-				2000: "2000ms",
-			},
-			animation: {
-				pingOnce: "ping 0.2s cubic-bezier(0, 0, 0.2, 0.5)",
-				blink: "blink 0.8s linear infinite",
-				sliderightin: "sliderightin 0.5s forwards",
-				together: "together 0.5s forwards",
-				fadeIn: "fadeIn 2s forwards",
-			},
-			keyframes: {
-				fadeIn: { "0%": { opacity: 0 }, "100%": { opacity: 100 } },
-				sliderightin: { "100%": { right: 0 } },
-				blink: {
-					"50%": { opacity: 0 },
-					to: { opacity: 100 },
-				},
-				together: { "100%": { bottom: 1 } },
+			colors: {
+				bg: color("bg"),
+				surface: color("surface"),
+				ink: color("ink"),
+				muted: color("muted"),
+				rule: color("rule"),
+				accent: color("accent"),
+				ok: color("ok"),
+				warn: color("warn"),
 			},
 		},
 	},
