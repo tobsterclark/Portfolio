@@ -3,13 +3,14 @@ import { Link } from "react-router-dom";
 // import Typewriter from "typewriter-effect";
 import Typewriter from "../typewriter";
 import { useLocation } from "react-router-dom";
+import { profile } from "../../content";
 import backgroundImage1 from "../../images/backgroundImageLight.jpg";
 import backgroundImage2 from "../../images/backgroundImageDark.jpg";
 
 const Home = forwardRef(({ onBackClick }, ref) => {
 	const { hash } = useLocation();
 	const [rerender, setRerender] = useState(false);
-	const typeWriterContent = ["REACT", "PYTHON", "SWIFT", "JAVASCRIPT", "FIREBASE", "PHOTOGRAPHY"];
+	const typeWriterContent = ["REACT", "TYPESCRIPT", "KOTLIN", "PYTHON", "POSTGRESQL", "DOCKER"];
 
 	//Trying to figure out why mobile doesnt show image after scrolling
 	useEffect(() => {
@@ -31,9 +32,11 @@ const Home = forwardRef(({ onBackClick }, ref) => {
 							}}
 						/>
 					</div>
-					<span className="text-2xl text-white dark:text-gray-300 sm:text-lg font-sans font-light">Hi, I'm Toby, a fullstack developer</span>
+					<span className="text-2xl text-white dark:text-gray-300 sm:text-lg font-sans font-light" style={{ textWrap: "balance" }}>
+						Hi, I'm Toby. {profile.line}
+					</span>
 				</div>
-				<Link to="#about" state={{ sent: "btn" }} className="py-5 btn-primary w-3/5 sm:w-1/3 font-sans font-light">
+				<Link to="/#about" state={{ sent: "btn" }} className="py-5 btn-primary w-3/5 sm:w-1/3 font-sans font-light">
 					About me
 				</Link>
 			</div>

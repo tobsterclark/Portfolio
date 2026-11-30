@@ -4,7 +4,7 @@ export const useIntersection = (element, rootMargin, threshold) => {
 	const [isVisible, setState] = useState(false);
 
 	useEffect(() => {
-		const localElement = element;
+		const node = element.current;
 
 		const observer = new IntersectionObserver(
 			([entry]) => {
@@ -13,10 +13,11 @@ export const useIntersection = (element, rootMargin, threshold) => {
 			{ rootMargin: rootMargin, threshold: threshold }
 		);
 
-		element.current && observer.observe(localElement.current);
+		node && observer.observe(node);
 
 		return function cleanup() {
-			observer.unobserve(localElement.current);
+			//The ref is already empty by the time the page unmounts, so keep the node itself
+			node && observer.unobserve(node);
 		};
 
 		// eslint-disable-next-line react-hooks/exhaustive-deps

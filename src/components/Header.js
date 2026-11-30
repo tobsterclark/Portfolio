@@ -1,21 +1,22 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import profile from "../images/profile.jpg";
-import pdf from "../resume.pdf";
 
 export default function Header() {
 	const [navbar, setNavBar] = useState("bg-transparent");
-	const { hash } = useLocation();
+	const { hash, pathname } = useLocation();
 	const [aboutStyles, setAboutStyles] = useState("border-transparent");
 	const [projectsStyles, setProjectsStyles] = useState("border-transparent");
 	const [contactStyles, setContactStyles] = useState("border-transparent");
 	const [mobileStyles, setMobileStyles] = useState("hidden");
 	const [hamburgerClicked, setHamburgerClicked] = useState("");
-	const main = document.getElementById("main");
-	const body = document.getElementById("body");
 
 	useEffect(() => {
-		if (hash === "#about") {
+		if (pathname.startsWith("/projects/")) {
+			setProjectsStyles("border-blue-500");
+			setAboutStyles("border-transparent");
+			setContactStyles("border-transparent");
+		} else if (hash === "#about") {
 			setAboutStyles("border-blue-500");
 			setProjectsStyles("border-transparent");
 			setContactStyles("border-transparent");
@@ -33,18 +34,17 @@ export default function Header() {
 			setContactStyles("border-transparent");
 		}
 
-		if (main) {
-			changeHeader();
-			main.addEventListener("scroll", changeHeader);
-		}
+		changeHeader();
+		window.addEventListener("scroll", changeHeader);
 
 		return function cleanup() {
-			if (main) main.removeEventListener("scroll", changeHeader);
+			window.removeEventListener("scroll", changeHeader);
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [hash, main]);
+	}, [hash, pathname]);
 
 	const revealMobile = () => {
+		const body = document.getElementById("body");
 		if (mobileStyles === "hidden") {
 			setMobileStyles("flex");
 			setHamburgerClicked("animate-together");
@@ -57,7 +57,8 @@ export default function Header() {
 	};
 
 	const changeHeader = () => {
-		if (window.pageYOffset >= 66) {
+		//Pages other than the home page start with a white background, so the solid header is always used
+		if (window.pageYOffset >= 66 || pathname !== "/") {
 			setNavBar("bg-white dark:bg-slate-700 dark:text-gray-300 text-black shadow-2xl ");
 		} else {
 			setNavBar("bg-transparent dark:text-gray-300 text-white ");
@@ -71,23 +72,25 @@ export default function Header() {
 				{/* Logo */}
 				<div className="w-1/2 sm:w-1/3 md:w-1/4 text-center px-10 flex gap-x-5 items-center justify-start">
 					<img alt="profile" src={profile} className="opacity-100 w-4/5 lg:w-1/3 md:w-3/5 sm:w-2/3 rounded-full" />
-					<Link to="#home" state={{ sent: "btn" }} className="opacity-100 ">
+					<Link to="/#home" state={{ sent: "btn" }} className="opacity-100 ">
 						Toby Clark
 					</Link>
 				</div>
 				<div className="px-10 justify-evenly flex h-full items-center">
-					<Link to="#about" state={{ sent: "btn" }} className={"opacity-100 flex-none pb-4 pt-6 px-10 border-b-2 " + aboutStyles}>
+					<Link to="/#about" state={{ sent: "btn" }} className={"opacity-100 flex-none pb-4 pt-6 px-10 border-b-2 " + aboutStyles}>
 						About
 					</Link>
-					<Link to="#projects" state={{ sent: "btn" }} className={"opacity-100 flex-none pb-4 pt-6 px-10 border-b-2 " + projectsStyles}>
+					<Link to="/#projects" state={{ sent: "btn" }} className={"opacity-100 flex-none pb-4 pt-6 px-10 border-b-2 " + projectsStyles}>
 						Projects
 					</Link>
-					<Link to="#contact" state={{ sent: "btn" }} className={"opacity-100 flex-none pb-4 pt-6 px-10 border-b-2 " + contactStyles}>
+					<Link to="/#contact" state={{ sent: "btn" }} className={"opacity-100 flex-none pb-4 pt-6 px-10 border-b-2 " + contactStyles}>
 						Contact
 					</Link>
 					<button
 						className="px-10"
+						aria-label="Toggle dark mode"
 						onClick={() => {
+							const main = document.getElementById("main");
 							const styles = [...main.classList];
 							styles.indexOf("dark") !== -1 ? main.classList.remove("dark") : main.classList.add("dark");
 						}}
@@ -96,24 +99,21 @@ export default function Header() {
 							<path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
 						</svg>
 					</button>
-					<a href={pdf} className="opacity-100 flex-none btn-primary shadow-xl mx-10 ">
-						Resume
-					</a>
 				</div>
 			</div>
 
 			{/* Mobile Menu */}
 			<div className={"fixed -right-60 animate-sliderightin top-0 md:hidden flex z-50 flex-col text-center divide-y w-1/2 sm:w-1/3 h-screen bg-white " + mobileStyles}>
-				<Link to="#home" state={{ sent: "btn" }} className="py-10" onClick={() => revealMobile()}>
+				<Link to="/#home" state={{ sent: "btn" }} className="py-10" onClick={() => revealMobile()}>
 					Home
 				</Link>
-				<Link to="#about" state={{ sent: "btn" }} className="py-10" onClick={() => revealMobile()}>
+				<Link to="/#about" state={{ sent: "btn" }} className="py-10" onClick={() => revealMobile()}>
 					About
 				</Link>
-				<Link to="#projects" state={{ sent: "btn" }} className="py-10" onClick={() => revealMobile()}>
+				<Link to="/#projects" state={{ sent: "btn" }} className="py-10" onClick={() => revealMobile()}>
 					Projects
 				</Link>
-				<Link to="#contact" state={{ sent: "btn" }} className="py-10" onClick={() => revealMobile()}>
+				<Link to="/#contact" state={{ sent: "btn" }} className="py-10" onClick={() => revealMobile()}>
 					Contact
 				</Link>
 			</div>

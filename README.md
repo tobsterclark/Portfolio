@@ -1,70 +1,71 @@
-# Getting Started with Create React App
+# Toby Clark's portfolio
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A single-page React site with Home, About, Projects, Writing and Contact sections, plus a full write-up page for each project and article. Built with Create React App 5, Tailwind CSS and react-router. Hosted on Firebase Hosting.
 
-## Available Scripts
+## Run it
 
-In the project directory, you can run:
+```
+npm install
+npm start
+```
 
-### `yarn start`
+Opens on http://localhost:3000. To use another port, run `PORT=3100 npm start`.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Build it
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```
+npm run build
+```
 
-### `yarn test`
+The output goes to `build/`. `yarn install`, `yarn start` and `yarn build` work too (`go.sh` uses yarn).
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Deploying is a separate step with the Firebase CLI (not part of the build). `firebase.json` rewrites every path to `index.html`, so links like `/projects/nsbl-manager` work on refresh.
 
-### `yarn build`
+## Where the content lives
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Everything you read on the site is plain JavaScript objects in `src/content/`:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| File | What it holds |
+| --- | --- |
+| `projects.js` | The projects, as two lists (`featured`, `shorts`) shown in that order |
+| `articles.js` | The articles in the Writing section |
+| `profile.js` | The intro, roles, stack and contact links |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Adding a project
 
-### `yarn eject`
+Add one object to `featured` or `shorts` in `src/content/projects.js`:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```js
+{
+	id: "my-project",                 // the URL is /projects/my-project
+	name: "My project",
+	blurb: "One or two sentences for the card.",
+	stack: ["React", "Node"],         // the blue tags
+	links: [{ label: "Source on GitHub", href: "https://github.com/..." }],
+	sourceNote: "The source is private.", // optional
+	// img: myScreenshot,             // optional, see below
+	sections: [
+		{ heading: "What it is", blocks: [{ kind: "p", text: "..." }] },
+	],
+}
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The card on the main page and the write-up page both come from that object. Nothing else needs editing.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Block kinds for `sections`: `p`, `list`, `flow`, `log`, `facts` and `excerpt` (a verbatim quote with its source file name). Inline text supports `` `code` ``, `**bold**` and `[label](https://url)` only. The block components are in `src/components/Blocks.js`.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### Adding a screenshot
 
-## Learn More
+Put the image in `src/images/`, import it at the top of `src/content/projects.js` and set `img` on the project. The card then switches to the layout with the image beside the text. Projects without `img` get a text-only card.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Adding an article
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Add an object to `articles` in `src/content/articles.js` (`id`, `title`, `blurb`, `sections`). It shows up in the Writing section and at `/writing/<id>`.
 
-### Code Splitting
+## Layout of the code
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `yarn build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- `src/index.js`: routes (`/`, `/projects/:id`, `/writing/:id`)
+- `src/components/Shell.js`: header, light and dark mode, page frame
+- `src/components/App.js`: the main page and its scroll handling
+- `src/components/pages/`: Home, About, Projects, Writing, Contact and the write-up pages
+- `src/components/Blocks.js`, `Inline.js`: render the content blocks
