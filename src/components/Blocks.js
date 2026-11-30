@@ -94,6 +94,17 @@ function BlockView({ block }) {
 					))}
 				</dl>
 			);
+		case "figures":
+			return (
+				<div className={"grid gap-5 " + (block.items.length > 1 ? "md:grid-cols-2" : "")}>
+					{block.items.map((it) => (
+						<figure key={it.src} className="m-0 min-w-0" style={block.items.length === 1 ? { maxWidth: it.width } : undefined}>
+							<img src={it.src} width={it.width} height={it.height} alt={it.alt} loading="lazy" decoding="async" className="block w-full h-auto border border-muted/40 rounded" />
+							<figcaption className="font-mono text-xs leading-relaxed text-muted mt-2">{it.caption}</figcaption>
+						</figure>
+					))}
+				</div>
+			);
 		default:
 			return null;
 	}
