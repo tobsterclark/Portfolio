@@ -15,6 +15,9 @@
 import zxBefore from "../images/300zx-before.jpg";
 import zxNow from "../images/300zx-now.jpg";
 import haEnergy from "../images/homeassistant-energy.jpg";
+import nsblGames from "../images/nsbl-games.jpg";
+import nsblTeams from "../images/nsbl-teams.jpg";
+import nsblManagement from "../images/nsbl-management.jpg";
 
 const privateNote = "The source is private. I'm happy to share access on request.";
 
@@ -36,6 +39,37 @@ export const featured = [
 						text: "NSBL Manager is the admin software for the North Shore Basketball League, a community league in Sydney. It keeps the players, teams, venues and fixtures, and it produces the scoresheets used at every game.",
 					},
 					{ kind: "p", text: "The owner uses it every week." },
+					{
+						kind: "figures",
+						items: [
+							{
+								src: nsblGames,
+								width: 1600,
+								height: 1000,
+								alt: "The Games screen of NSBL Manager: a grid of weeks and time slots with a pair of team dropdowns in each court column",
+								caption: "Setting up a season's games: courts across the top, time slots down the side.",
+							},
+						],
+					},
+					{
+						kind: "figures",
+						items: [
+							{
+								src: nsblTeams,
+								width: 1600,
+								height: 1000,
+								alt: "The Players and Teams screen of NSBL Manager: a table of teams with their division, age group and number of players",
+								caption: "Teams, with their division and age group.",
+							},
+							{
+								src: nsblManagement,
+								width: 1600,
+								height: 1000,
+								alt: "The Management screen of NSBL Manager: lists of seasons, age groups and venues, each with edit and delete buttons",
+								caption: "Seasons, age groups and venues.",
+							},
+						],
+					},
 				],
 			},
 			{
