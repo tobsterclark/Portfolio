@@ -6,9 +6,15 @@
  *   img        optional. Import a screenshot and set it here, and the card shows it
  *              in the left/right layout. Leave it out and the card is text only.
  *   sections   [{ heading, blocks }] for the full write-up. Block kinds:
- *              p, list, flow, log, facts, excerpt (see src/components/Blocks.js).
+ *              p, list, flow, log, facts, excerpt, figures (see src/components/Blocks.js).
+ *              figures: { kind: "figures", items: [{ src, width, height, alt, caption }] }.
+ *              Import the image from src/images; width and height are its pixel size.
  * Inline text supports `code`, **bold** and [label](https://url) only.
  */
+
+import zxBefore from "../images/300zx-before.jpg";
+import zxNow from "../images/300zx-now.jpg";
+import haEnergy from "../images/homeassistant-energy.jpg";
 
 const privateNote = "The source is private. I'm happy to share access on request.";
 
@@ -168,6 +174,13 @@ export const featured = [
 					{
 						kind: "p",
 						text: "It's built and running. Real chats in the Claude app go through it. The code is a Python package called `zxkb`, with 50 test files.",
+					},
+					{
+						kind: "figures",
+						items: [
+							{ src: zxBefore, width: 1200, height: 900, alt: "Stripped 300ZX engine bay with the engine removed", caption: "May 2024: engine bay stripped, engine out." },
+							{ src: zxNow, width: 1200, height: 900, alt: "300ZX engine bay with the engine fitted", caption: "June 2026: engine back in, bay repainted." },
+						],
 					},
 				],
 			},
@@ -335,6 +348,10 @@ export const shorts = [
 							"Pool heater: a relay on an ESP board. An automation turns the heater on when the house is exporting solar power, with an override switch to force it on or off.",
 							"Solar: the inverter's data comes in over Modbus. The energy dashboard started from a community config, which I've credited in the repo, and I added my own tariffs.",
 						],
+					},
+					{
+						kind: "figures",
+						items: [{ src: haEnergy, width: 800, height: 500, alt: "Home Assistant energy dashboard with solar and grid charts", caption: "Home Assistant's energy dashboard: solar, grid and house use over one day." }],
 					},
 				],
 			},
