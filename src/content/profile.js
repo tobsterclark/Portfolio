@@ -11,13 +11,13 @@ export const profile = {
 			org: "Ampol",
 			where: "Sydney",
 			when: "Feb 2026 to now",
-			text: "I joined Ampol directly after contracting there. I'm leading a rebuild of the iOS and Android apps as one React Native and TypeScript app. There's more on how we're doing it in the article below.",
+			text: "I joined Ampol directly after contracting there. I'm leading a rebuild of the iOS and Android apps as one React Native and TypeScript app. There's more on how we're doing it in the Writing section.",
 		},
 		{
 			org: "Digizoo",
 			where: "Fintech consultancy",
 			when: "Aug 2023 to Feb 2026",
-			text: "I started on backend work in Java and Kotlin on AWS, with Kubernetes and Terraform. From March 2024 I was contracted out to Ampol's mobile apps. I took over the Android app within a couple of months, was acting mobile lead across Android and iOS from October 2024, and shipped a from-scratch rebuild of the Android app in June 2025.",
+			text: "I started on backend work in Java and Kotlin on AWS, with Kubernetes and Terraform. From March 2024 I was contracted out to Ampol's mobile apps. I took over the Android app within a couple of months, was Ampol's Temporary Mobile Lead across Android and iOS from October 2024, and shipped a from-scratch rebuild of the Android app in June 2025.",
 		},
 	],
 	stack: [
